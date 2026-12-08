@@ -248,7 +248,7 @@ async function pagUscite() {
     const a = await api('/api/archivio');
     cal.innerHTML = `<div class="card scorri"><table><tr><th>Data</th><th>Uscita</th><th>Dettagli</th></tr>${a.map(x => `<tr><td>${esc(dataIt(x.data))}</td><td>${esc(x.titolo)}</td><td class="meta">${[x.difficolta, x.km && x.km + ' km', x.dislivello && x.dislivello + ' m D+', x.partecipanti && x.partecipanti + ' partecipanti'].filter(Boolean).map(esc).join(' · ')}</td></tr>`).join('') || '<tr><td colspan="3" class="vuoto-msg">Archivio vuoto.</td></tr>'}</table></div>`;
   }
-  else cal.innerHTML = eventi.length ? eventi.map(e => cardEvento(e, azioni)).join('') : '<div class="card vuoto-msg">Nessuna uscita in programma al momento. Torna a trovarci presto!</div>';
+  else cal.innerHTML = eventi.length ? eventi.map(e => cardEvento(e, azioni)).join('') : '<div class="card vuoto-msg">Nessuna uscita in programma. Il calendario del mese prossimo esce a fine mese.</div>';
   cal.querySelectorAll('[data-ospite]').forEach(b => b.onclick = () => formOspite(eventi.find(x => x.id == b.dataset.ospite)));
 }
 
@@ -287,7 +287,7 @@ function formOspite(e) {
   $('#fOsp').onsubmit = async ev => {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.target)); f.privacy = !!f.privacy;
-    try { await api(`/api/eventi/${e.id}/ospite`, { method: 'POST', body: f }); $('#modale').innerHTML = '<h2>Iscrizione ricevuta!</h2><p>Ti aspettiamo. Gli organizzatori ti contatteranno se serve.</p><button class="btn" data-chiudi>Chiudi</button>'; pagUscite(); }
+    try { await api(`/api/eventi/${e.id}/ospite`, { method: 'POST', body: f }); $('#modale').innerHTML = '<h2>Iscrizione ricevuta</h2><p>Sei nella lista. Se serve, gli organizzatori ti scrivono all'email che hai indicato.</p><button class="btn" data-chiudi>Chiudi</button>'; pagUscite(); }
     catch (err) { messaggio($('#oMsg'), err.message); }
   };
 }
@@ -322,9 +322,9 @@ async function pagHome() {
   app.innerHTML = `<div class="sezione punti">
       <div class="punto">${ico('scarpone')}<div><h3>Mai camminato in montagna?</h3><p>Siamo nati per chi vuole iniziare e non ha compagni con cui farlo. Ti aiutiamo con attrezzatura, abbigliamento e tecnica in salita e in discesa.</p></div></div>
       <div class="punto">${ico('calendario')}<div><h3>Escursioni gratuite</h3><p>Ogni fine mese pubblichiamo il programma del mese dopo. Per i soci le uscite sono gratuite: serve solo la tessera annuale con assicurazione.</p></div></div>
-      <div class="punto">${ico('idea')}<div><h3>Hai un'idea?</h3><p>I soci possono proporre un'escursione dall'<a href="#area">area soci</a>. Il direttivo la valuta e la mette in calendario.</p></div></div>
+      <div class="punto">${ico('idea')}<div><h3>Proponi un percorso</h3><p>I soci possono proporre un'escursione dall'<a href="#area">area soci</a>. Il direttivo la valuta e la mette in calendario.</p></div></div>
     </div>
-    <div class="sezione"><h2>Dopo ancora</h2><div id="prossima"><p class="meta">Caricamento…</p></div></div>
+    <div class="sezione"><h2>Le uscite successive</h2><div id="prossima"><p class="meta">Caricamento…</p></div></div>
     <div class="sezione"><h2>Ultima escursione</h2><div id="ultima"></div></div>`;
   try {
     const [ev, arc] = [prossime, await api('/api/archivio')];
@@ -340,7 +340,7 @@ const FONDATORI = ['Edoardo Poggi', 'Andrea Crocetti'];
 const iniziali = n => n.split(' ').map(x => x[0]).slice(0, 2).join('');
 
 function pagAssociazione() {
-  hero('Partecipa alle nostre escursioni!', 'Con la tessera annuale cammini con noi, sei assicurato e hai accesso a sconti, eventi e all\'area soci.', '/img/associazione.jpg',
+  hero('Diventa socio e cammina con noi', 'La tessera dura un anno: copre l\'assicurazione per le uscite e ti dà accesso agli sconti dei partner e all\'area soci.', '/img/associazione.jpg',
     `<div class="pulsanti"><a class="btn" href="#adesione" onclick="event.preventDefault();document.getElementById('adesione').scrollIntoView({behavior:'smooth'})">Diventa socio</a></div>`);
   $('#app').innerHTML = `
     <div class="sezione"><h2>Le tessere</h2><p class="meta">Valide 365 giorni. Includono l'affiliazione ad <a href="https://www.aics.it/" target="_blank" rel="noopener">AICS</a>.</p>
@@ -353,7 +353,7 @@ function pagAssociazione() {
         <li>Partecipazione a tutte le escursioni, gratuite</li><li>Assicurazione RC e infortuni (tessera partecipante)</li>
         <li>Sconti AICS su viaggi e negozi</li><li>Prezzi speciali dai nostri <a href="#convenzioni">partner convenzionati</a></li>
         <li>Possibilità di proporre escursioni</li><li>Consulenza gratuita sul trekking</li><li>Eventi riservati ai soci e accesso all'area soci</li></ul></div>
-      <div class="card"><h3>Perché camminare in gruppo</h3><p>Si condividono conoscenze ed esperienze, ci si aiuta a vicenda, si sta in compagnia. E a fine giornata hai qualche amico in più.</p>
+      <div class="card"><h3>Perché in gruppo</h3><p>Chi conosce il sentiero lo spiega a chi non c'è mai stato, ci si aspetta sulle salite e si organizzano i passaggi in auto.</p>
         <h3>La nostra missione</h3><p style="margin:0">Valorizzare il territorio toscano e non solo, promuovere l'educazione ambientale e l'escursionismo come strada per il benessere. In futuro vogliamo recuperare vecchi sentieri insieme a enti pubblici e privati. Siamo accompagnatori, non guide ambientali o alpine.</p></div>
     </div>
     <div class="sezione"><h2>La nostra storia</h2><div class="card">
@@ -378,7 +378,7 @@ function pagAssociazione() {
   $('#fAd').onsubmit = async ev => {
     ev.preventDefault();
     const f = Object.fromEntries(new FormData(ev.target)); f.privacy = !!f.privacy;
-    try { await api('/api/richiesta', { method: 'POST', body: f }); ev.target.reset(); messaggio($('#adMsg'), 'Richiesta inviata! Il direttivo ti contatterà via email.', true); }
+    try { await api('/api/richiesta', { method: 'POST', body: f }); ev.target.reset(); messaggio($('#adMsg'), 'Richiesta inviata. Il direttivo ti scrive per la quota e poi ti manda le credenziali.', true); }
     catch (err) { messaggio($('#adMsg'), err.message); }
   };
 }
@@ -413,9 +413,9 @@ function pagContatti() {
   $('#app').innerHTML = `<h2>Contatti e social</h2><div class="griglia">
     <div class="card"><h3>Scrivici</h3>
       <p>${ico('posta')} <a href="mailto:trequintitrekking@gmail.com">trequintitrekking@gmail.com</a><br>${ico('telefono')} <a href="tel:+393336717844">+39 333 671 7844</a><br>PEC: trequintitrekking@pec.it</p>
-      <p class="meta" style="margin:0">Tre Quinti Trekking APS · 55100 Lucca · C.F. 92073950468</p></div>
-    <a class="card canale" href="https://t.me/trequintitrek" target="_blank" rel="noopener">${ico('megafono')}<div><h3 style="margin:0">Canale news Telegram</h3><div class="meta">Le comunicazioni degli organizzatori e l'annuncio di ogni escursione.</div></div></a>
-    <a class="card canale" href="${TELEGRAM_CHAT}" target="_blank" rel="noopener">${ico('chat')}<div><h3 style="margin:0">Gruppo chat e foto</h3><div class="meta">Il cuore della community: foto, video, anticipazioni e passaggi in auto.</div></div></a>
+      <p class="meta" style="margin:0">Tre Quinti Trekking APS, 55100 Lucca<br>C.F. 92073950468</p></div>
+    <a class="card canale" href="https://t.me/trequintitrek" target="_blank" rel="noopener">${ico('megafono')}<div><h3 style="margin:0">Canale news Telegram</h3><div class="meta">Solo annunci degli organizzatori: ogni nuova escursione arriva qui.</div></div></a>
+    <a class="card canale" href="${TELEGRAM_CHAT}" target="_blank" rel="noopener">${ico('chat')}<div><h3 style="margin:0">Gruppo chat e foto</h3><div class="meta">Foto delle uscite, anticipazioni e accordi per i passaggi in auto.</div></div></a>
     <a class="card canale" href="https://www.instagram.com/trequintitrek/" target="_blank" rel="noopener">${ico('foto')}<div><h3 style="margin:0">Instagram</h3><div class="meta">@trequintitrek</div></div></a>
     <a class="card canale" href="https://www.facebook.com/trequintitrek/" target="_blank" rel="noopener">${ico('persone')}<div><h3 style="margin:0">Facebook</h3><div class="meta">Tre Quinti Trek</div></div></a>
   </div>`;
@@ -448,7 +448,7 @@ async function pagArea() {
   if (io.ruolo === 'direttivo') schede.push(['richieste','Richieste'],['proposte','Proposte'],['soci','Soci'],['gestUscite','Gestisci uscite'],['gestContenuti','Avvisi e documenti']);
   const anno = new Date().getFullYear();
   app.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem">
-      <h2 style="margin:0">Ciao ${esc(io.nome)}!</h2>
+      <h2 style="margin:0">Area soci di ${esc(io.nome)}</h2>
       <div><span class="tag">socio ${esc(io.tessera || 'partecipante')}</span> ${io.quota_anno >= anno ? `<span class="tag">quota ${anno} ✓</span>` : `<span class="tag terra">quota ${anno} da rinnovare</span>`} <button class="btn sec pic" id="esci">Esci</button></div>
     </div>
     <div class="schede" style="margin-top:1rem">${schede.map(([k, n], i) => `<button data-s="${k}" class="${schedaArea === k ? 'attivo' : ''}">${i >= 6 ? ico('ingranaggio') + ' ' : ''}${n}</button>`).join('')}</div>
@@ -501,7 +501,7 @@ async function sProponi(c) {
     <label>Periodo indicativo</label><input name="periodo" maxlength="100" placeholder="Es. primavera, un sabato di maggio">
     <label>Descrizione *</label><textarea name="descrizione" required maxlength="3000" placeholder="Percorso, km e dislivello se li conosci, perché ti piace…"></textarea>
     <div id="propMsg"></div><button class="btn" style="margin-top:.8rem">Invia proposta</button></form></div>`;
-  $('#fProp').onsubmit = async ev => { ev.preventDefault(); try { await api('/api/proposte', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)) }); ev.target.reset(); messaggio($('#propMsg'), 'Grazie! Proposta inviata al direttivo.', true); } catch (err) { messaggio($('#propMsg'), err.message); } };
+  $('#fProp').onsubmit = async ev => { ev.preventDefault(); try { await api('/api/proposte', { method: 'POST', body: Object.fromEntries(new FormData(ev.target)) }); ev.target.reset(); messaggio($('#propMsg'), 'Proposta inviata al direttivo.', true); } catch (err) { messaggio($('#propMsg'), err.message); } };
 }
 
 async function sProposte(c) {
